@@ -1,0 +1,472 @@
+{
+  "name": "Competitiors listing",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Competitor Analysis",
+        "formDescription": "Enter a company name to find its top 3 competitors.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Name",
+              "placeholder": "e.g., LEGO",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ba4f289b-6962-446f-864e-799ff5425513",
+      "name": "Company Name Input1",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -1312,
+        112
+      ],
+      "webhookId": "webhook-id",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generated code\nYou are an expert business intelligence analyst. Your task is to thoroughly research each competitor company listed in the following JSON array.  Focus on providing accurate and up-to-date information.\n\n**Data Requirements:** For *each* competitor, retrieve and present the following data points as distinct objects within the output JSON.\n\n*   **Name:**  The official name of the company.\n*   **Net Worth:** The most recent and reliable estimate of the company's net worth.  Specify the source of the estimate (e.g., \"Forbes\", \"Bloomberg\").\n*   **Instagram:**  The official Instagram profile URL.\n*   **Facebook:** The official Facebook profile URL.\n*   **X/Twitter:** The official X/Twitter profile URL.\n*   **LinkedIn:** The official LinkedIn profile URL.\n*   **YouTube:** The official YouTube channel URL.\n*   **Social Media Followers:**  The number of followers on *each* social media platform (Instagram, Facebook, X/Twitter, LinkedIn, YouTube).  Provide separate counts for each platform.\n*   **Area of Operation:**  A list of countries or geographic regions where the company operates.\n*   **Company Website:** The official company website URL.\n*   **Brand Information:**  A concise (2-3 sentence) summary of the company's business, target market, and unique selling proposition.\n\n**Output Format:** The final output *must* be a single JSON object.  The top-level keys *must* be the names of the competitor companies (as found in the input JSON).  The value associated with each competitor key *must* be a JSON array. Each element in that array should be a JSON object containing the data points listed above.\n\n**Strict Requirements:**\n\n*   **JSON Validity:** The output *must* be valid JSON.\n*   **No Text Outside JSON:**  Do *not* include any text or comments outside of the JSON structure.\n*   **Accuracy:** Prioritize accurate data from reputable sources.\n*   **Conciseness:** Keep brand information brief and to the point.\n*   **Completeness:**  Include all requested data points for each competitor.\n\n**Input:**  The input is a JSON array provided within the `{{ $json.output }}` placeholder.\n",
+        "options": {}
+      },
+      "id": "193535a8-a7ea-4504-8ae5-ef3d757a97b5",
+      "name": "Get Competitor Info1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -400,
+        272
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a world-class business analyst. Given the company \"{{ $('Company Name Input1').item.json['Company Name'] }}\", identify its top 3 competitors.\n\nReturn the result as a JSON object with a single key \"competitors\", which is an array of objects, where each object has a \"name\" key for the competitor's brand name.\n\nExample format:\n{\n  \"competitors\": [\n    { \"name\": \"Competitor A\" },\n    { \"name\": \"Competitor B\" },\n    { \"name\": \"Competitor C\" }\n  ]\n}",
+        "options": {}
+      },
+      "id": "daef72bf-638b-4e30-8ebe-3ce9f36da820",
+      "name": "Find Top 3 Competitors1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -960,
+        240
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        416
+      ],
+      "id": "f4cfbf21-aff9-446f-9bce-33e1262da066",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EnterIDHere",
+          "name": "AccountName"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        560
+      ],
+      "id": "75c27c91-fc1e-4a2f-af5a-7cc36501f0e9",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EnterIDHere",
+          "name": "AccountName"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sourceCompany = $('Company Name Input1').item.json['Company Name'];\n\nconst competitorsData = JSON.parse($('Get Competitor Info1').item.json.output.replace(/```json|```/g, ''));\n\nconst outputItems = [];\n\nfor (const competitorName in competitorsData) {\n  const competitorDetails = competitorsData[competitorName][0];\n  \n  const newItem = {\n    source_company: sourceCompany,\n    competitor_name: competitorName,\n    net_worth: competitorDetails['Net Worth'],\n    instagram_url: competitorDetails['Instagram'],\n    facebook_url: competitorDetails['Facebook'],\n    twitter_url: competitorDetails['X/Twitter'],\n    linkedin_url: competitorDetails['LinkedIn'],\n    youtube_url: competitorDetails['YouTube'],\n    social_media_followers: competitorDetails['Social Media Followers'],\n    area_of_operation: competitorDetails['Area of Operation'], // <== FIXED LINE\n    company_website: competitorDetails['Company Website'],\n    brand_information: competitorDetails['Brand Information']\n  };\n  \n  outputItems.push({ json: newItem });\n}\n\nreturn outputItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        224
+      ],
+      "id": "75db8b66-fae8-45a1-af36-9825b0d1522c",
+      "name": "Split Competitors"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "competitor_details",
+          "mode": "list",
+          "cachedResultName": "competitor_details"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_company": "={{ $json.source_company }}",
+            "competitor_name": "={{ $json.competitor_name }}",
+            "net_worth": "={{ $json.net_worth }}",
+            "instagram_url": "={{ $json.instagram_url }}",
+            "facebook_url": "={{ $json.facebook_url }}",
+            "twitter_url": "={{ $json.twitter_url }}",
+            "linkedin_url": "={{ $json.linkedin_url }}",
+            "youtube_url": "={{ $json.youtube_url }}",
+            "social_media_followers": "={{ $json.social_media_followers }}",
+            "area_of_operation": "={{ $json.area_of_operation }}",
+            "company_website": "={{ $json.company_website }}",
+            "brand_information": "={{ $json.brand_information }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_company",
+              "displayName": "source_company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "competitor_name",
+              "displayName": "competitor_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "net_worth",
+              "displayName": "net_worth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instagram_url",
+              "displayName": "instagram_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_url",
+              "displayName": "facebook_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twitter_url",
+              "displayName": "twitter_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin_url",
+              "displayName": "linkedin_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "social_media_followers",
+              "displayName": "social_media_followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "area_of_operation",
+              "displayName": "area_of_operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_website",
+              "displayName": "company_website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand_information",
+              "displayName": "brand_information",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retrieved_at",
+              "displayName": "retrieved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        528,
+        144
+      ],
+      "id": "2e2d355b-d853-43b3-a305-39c316d17185",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "postgres-id",         
+          "name": "db-name"                  
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Start \n**Initiates a form** to enter the company name",
+        "height": 336,
+        "width": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        -48
+      ],
+      "id": "9b6ea487-d39d-48eb-a054-5e1349abae8d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Find Top 3 Competitors\n## Objective:\nThis node acts as a business analyst to find the main rivals of a company.\n**Persona**: You are a world-class business analyst.\n**Input**: Takes the company name from the trigger node (e.g., \"Coca-Cola\").\n**Task**: Identify the top 3 direct competitors for that company.\n**Output Format**: Must be a strict JSON object.\n**JSON Structure**:\nA single top-level key: \"competitors\".\nThe value must be an array [].\nEach element in the array is an object with a \"name\" key.\nExample: { \"competitors\": [{ \"name\": \"Competitor A\" }] }",
+        "height": 672,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -96
+      ],
+      "id": "dd8e53ba-0abd-48fe-8f21-3c8486368622",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Find Competitor info\n## Objective:\nThis node acts as a BI analyst to perform a deep-dive analysis on each competitor.\n**Persona**: You are an expert business intelligence analyst.\n**Input**: Receives a JSON list of competitor names from the previous node.\n**Task**: For each competitor, research and retrieve the following key data points:\nOfficial Name\nNet Worth (with source)\nSocial Media URLs (Instagram, Facebook, X/Twitter, LinkedIn, YouTube)\nFollower counts for each platform\nArea of Operation\nCompany Website\nBrand Information (2-3 sentence summary)\n**Output Format**: A single, large JSON object. The keys are the competitor names, and the values are objects containing the researched data.\n**Strict Rules**:\nOutput must be valid JSON only (no extra text).\nData must be accurate and from reputable sources.\nAll data points must be included for each competitor.",
+        "height": 912,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -208
+      ],
+      "id": "954e8661-d971-4e15-bfe1-260a0f98f9a2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Code Node: Split & Format Competitors\n## Objective\nThe primary purpose of this script is to transform the single, large JSON object received from the AI node into multiple, individual items. This allows each competitor to be processed one-by-one in the next steps of the workflow, such as inserting them into a database.\n\n",
+        "height": 544,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -144
+      ],
+      "id": "7bb7ab49-8efe-4e74-a129-ebad61ddfc2f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Stores data in database",
+        "height": 288,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        416,
+        48
+      ],
+      "id": "8677494d-b8a5-445c-8667-55dc30da8f31",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Company Name Input1": {
+      "main": [
+        [
+          {
+            "node": "Find Top 3 Competitors1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Competitor Info1": {
+      "main": [
+        [
+          {
+            "node": "Split Competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Top 3 Competitors1": {
+      "main": [
+        [
+          {
+            "node": "Get Competitor Info1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Find Top 3 Competitors1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Get Competitor Info1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Competitors": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "83b402b2-babb-4b23-a166-7af1bd64b974",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27fbda44f86ea81ed9bbe0d4081660f0cc0ec2ced8762c283977f4999a56c16e"
+  },
+  "id": "0Xn6zHLkfmOfjmfC",
+  "tags": [
+    {
+      "createdAt": "2025-07-30T03:58:31.264Z",
+      "updatedAt": "2025-07-30T03:58:31.264Z",
+      "id": "5lgWu5Gphbt25bTt",
+      "name": "N8N Course"
+    },
+    {
+      "createdAt": "2025-07-30T04:05:32.658Z",
+      "updatedAt": "2025-07-30T04:05:32.658Z",
+      "id": "QMzLYfgCVYXMSnpN",
+      "name": "Social Media Analysis"
+    },
+    {
+      "createdAt": "2025-07-30T04:56:11.827Z",
+      "updatedAt": "2025-07-30T04:56:11.827Z",
+      "id": "6RzkzactlvJq5E53",
+      "name": "Creator Hub"
+    },
+    {
+      "createdAt": "2025-07-30T07:47:15.591Z",
+      "updatedAt": "2025-07-30T07:47:15.591Z",
+      "id": "LG5ZahvcoUjOG0My",
+      "name": "Competitor Analysis"
+    }
+  ]
+}
