@@ -1,0 +1,1075 @@
+{
+  "name": "final google trends",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -16,
+        2688
+      ],
+      "id": "c8666041-26aa-4a92-93df-ac70879e930a",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        2688
+      ],
+      "id": "b7cec2c9-d646-4e61-a4cb-216dcedfe982",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code is designed for an n8n \"Code\" node.\n// It iterates through the incoming data items and extracts the 'id' from each.\n\n// The 'items' variable holds an array of all incoming data objects.\n// We use the `map()` method to create a new array.\n// For each `item`, we access its JSON data and retrieve the value of the `id` key.\nconst ids = items.map(item => item.json.id);\n\n// The `return` statement in an n8n Code node defines the output.\n// In this case, we return a single item with a 'ids' property containing our new array.\n// This allows subsequent nodes in the workflow to easily access the list of IDs.\nreturn [{\n  json: {\n    ids: ids\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        2576
+      ],
+      "id": "76e2a654-da9a-4209-bb6e-c6e34cae3192",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "final_all_keyword_summary",
+          "mode": "list",
+          "cachedResultName": "final_all_keyword_summary"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "summary_text": "={{ $json.cleanText }}",
+            "keywords": "={{ $json.ids }}",
+            "session_id": "={{ $json.uuid }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "summary_text",
+              "displayName": "summary_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keywords",
+              "displayName": "keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        656,
+        2576
+      ],
+      "id": "b8b743ac-98db-4f97-b712-48e599ffa902",
+      "name": "Insert rows in a table1",
+      "credentials": {
+        "postgres": {
+          "id": "leAavLwAJlepu6MD",
+          "name": "Postgres account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        2560
+      ],
+      "id": "e84222aa-6fce-4e70-bf70-0228fcb3b645",
+      "name": "Merge1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "\n{\n\"primary_keywords_identified\": \n[\n\"top diamond jewellery\",\n\"gold ring\",\n\"indian diamond jewellery\",\n\"best jewellery in kerala\",\n\"Buy gold diamond rings necklaces online\",\n\"gold and diamond jewelry\"\n]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        2720
+      ],
+      "id": "b03bfcfc-45b4-4c21-a728-82ca5046d138",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -912,
+        2496
+      ],
+      "id": "94b5188f-a79d-4968-8027-4757f2fde339",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        2496
+      ],
+      "id": "fe23c3b4-c004-477f-b6a5-4f3b35f62be7",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b161f9ba-65a3-4588-aaa3-fac56d9f5074",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        2496
+      ],
+      "id": "4ca41d1c-8ceb-4e7b-9a25-68480e0aba27",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code is designed for an n8n \"Code\" node.\n// It adapts the input from a single 'primary_keywords_identified' array.\n\n// Access the input item's JSON data.\n// We use a guard `|| []` to ensure that if the property doesn't exist,\n// we default to an empty array to prevent errors.\nconst items = $(\"Edit Fields\").all()\nconst primaryKeywords = items[0].json.primary_keywords_identified || [];\n\n// Since there are no secondary keywords, we can just use the primary list.\n// The code then maps each keyword to a new item object.\n// This is necessary for the 'Iterate' node to process each keyword individually.\nconst outputItems = primaryKeywords.map(keyword => ({\n  json: {\n    keyword: keyword\n  }\n}));\n\n// Return the newly created array of items.\nreturn outputItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1136,
+        2496
+      ],
+      "id": "7ab8bf58-5c77-4111-a62e-fefa4ec41452",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code assumes the input is a single item containing the Claude API response.\n// The actual report text is nested within content[0].text.\n\nreturn items.map(item => {\n  // Access the raw text from the Claude response\n  let rawText = '';\n  if (item.json && item.json.content && item.json.content[0] && item.json.content[0].text) {\n    rawText = item.json.content[0].text;\n  } else {\n    // Handle cases where the expected path is not found,\n    // perhaps by logging an error or returning an empty string.\n    console.error(\"Could not find the report text in the Claude response for item:\", item);\n    return {\n      json: {\n        cleanText: \"Error: Could not extract report text.\"\n      }\n    };\n  }\n\n  // 1. Decode common escaped characters (if Claude introduces them, though less common than some other LLMs)\n  //    Claude usually outputs direct newlines, but this is good for robustness.\n  rawText = rawText.replace(/\\\\n/g, '\\n').replace(/\\\\\"/g, '\"');\n\n  // 2. Strip Markdown formatting\n  //    We'll keep the newlines for paragraphs but remove other markdown syntax.\n  rawText = rawText\n    .replace(/^#+\\s+/gm, '')             // Remove Markdown headers (e.g., ## Header -> Header)\n    .replace(/\\*\\*(.*?)\\*\\*/g, '$1')     // Remove bold (e.g., **bold** -> bold)\n    .replace(/\\*(.*?)\\*/g, '$1')         // Remove italic (e.g., *italic* -> italic)\n    .replace(/`([^`]+)`/g, '$1')         // Remove inline code (e.g., `code` -> code)\n    .replace(/^- /gm, '• ')              // Change Markdown list hyphens to bullet points\n    .replace(/^- \\s*\\[ \\]\\s*/gm, '')     // Remove unchecked checkboxes if any\n    .replace(/^- \\s*\\[x\\]\\s*/gm, '')     // Remove checked checkboxes if any\n    .replace(/\\[(.*?)\\]\\(.*?\\)/g, '$1')  // Remove Markdown links (e.g., [text](url) -> text)\n    .replace(/_{2,}/g, '')               // Remove multiple underscores\n    .replace(/~{2,}/g, '');              // Remove strikethrough\n\n  // 3. Normalize spacing and remove excessive blank lines\n  rawText = rawText.replace(/\\n{3,}/g, '\\n\\n'); // Reduce 3 or more newlines to just two (for paragraph breaks)\n  rawText = rawText.replace(/^\\s*[\\r\\n]/gm, ''); // Remove empty lines at the start/end of blocks\n\n  return {\n    json: {\n      cleanText: rawText\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        2384
+      ],
+      "id": "ca0db819-782f-4c1e-9463-4dda67d31f4c",
+      "name": "Cleaning"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -16,
+        2384
+      ],
+      "id": "60692e48-aea1-4424-a7f6-df6e00f98923",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aTsSzCOMRhC3E57C",
+          "name": "Header Auth account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code assumes the input to this node is a single item\n// containing an array of all your aggregated keyword analyses\n// from the 'Aggregate' node, nested under the key 'data'.\n\n// Access the aggregated data from the previous 'Aggregate' node.\n// Based on image_9349bf.png, the aggregated array is under 'data'.\nconst aggregatedKeywordAnalyses = $input.first().json.data;\n\nif (!aggregatedKeywordAnalyses || !Array.isArray(aggregatedKeywordAnalyses)) {\n    // This error should now ideally not be hit if the Aggregate node is configured correctly.\n    throw new Error('Input is not a valid array of aggregated data. Ensure the Aggregate node is configured correctly to output merged items under the \"data\" property (as shown in image_9349bf.png).');\n}\n\n// Construct the full Claude API request body, including the prompt and the aggregated data\nconst claudeApiRequestBody = {\n    \"model\": \"claude-3-haiku-20240307\", // Or choose another Claude 3 model like opus or haiku\n    \"max_tokens\": 4000, // Adjust this as needed for your report length\n    \"messages\": [\n        {\n            \"role\": \"user\",\n            \"content\": `You are a highly experienced **Digital Marketing Strategist and Brand Analyst**. Your task is to provide a concise, actionable, and insightful **Google Trends Strategic Analysis Report** for a brand, based on the collective performance of a set of primary and secondary keywords.\n\nBe precise and up to the point. Focus on key findings and actionable recommendations. Avoid conversational filler or unnecessary detail.\n\nBelow is the aggregated Google Trends data. It is an array of individual keyword summaries, each containing its own trends, related queries, related topics, and geographic interest. The 'keyword' field within each object represents the specific primary or secondary keyword analyzed.\n\nAggregated Keyword Data:\n\\`\\`\\`json\n${JSON.stringify(aggregatedKeywordAnalyses, null, 2)}\n\\`\\`\\`\n\nBased on this comprehensive aggregated data, provide a detailed report formatted strictly in Markdown, including the following sections in this exact order:\n\n## Overall Google Trends Strategic Analysis Report: [Brand Name - Infer from keywords if not explicit]\n\n### **1. Executive Summary**\n* **Overall Market & Trend:** Summarize the collective search interest, market sentiment, and key growth trends. State the overall trend status (e.g., High, Moderate, Low Interest) and its implications.\n* **Top Performers:** Briefly list the top 2-3 keywords driving the most interest and explain what their performance signifies.\n* **Key Takeaway:** Provide a single, powerful conclusion about the brand's current online visibility and opportunities.\n\n### **2. Key Findings & Market Insights**\n* **Top-Performing Keywords:** List the top 5 keywords by interest score and briefly explain what their high performance indicates about user behavior.\n* **Emerging Opportunities (Rising Queries):** Identify and explain the most significant rising queries. What new trends, consumer needs, or events do they point to?\n* **Brand Context (Top Topics):** Identify the top 3-5 related topics and explain what they reveal about the brand's core identity, market associations, and competitive landscape.\n* **Future Shifts (Rising Topics):** Pinpoint any rising topics that suggest potential future trends or new market directions. If none, state this and its implication.\n* **Geographic Focus:** List the top 5 regions with the highest interest and comment on their strategic importance (e.g., established markets, emerging opportunities).\n\n### **3. Actionable Strategic Recommendations**\n* Provide 3-5 concrete, prioritized recommendations. Each recommendation must directly address a key finding.\n* **Recommendation 1: Content & SEO Strategy**\n* **Recommendation 2: Marketing Campaigns & Messaging**\n* **Recommendation 3: Product & Service Focus**\n* **Recommendation 4: Geographic Targeting & Expansion**\n* **Recommendation 5: Competitive Positioning**\n\n### **4. Next Steps & Monitoring**\n* Suggest 2-3 immediate next steps for the brand team.\n* Emphasize the importance of ongoing trend monitoring.`\n        }\n    ]\n};\n\n// Return the complete Claude API request body as a single item\nreturn [\n    {\n        json: claudeApiRequestBody\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        2384
+      ],
+      "id": "ca9564dd-9776-4d24-b58c-c6e3de913a4e",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{ $env.SERP_API_KEY || 'YOUR_SERP_API_KEY_HERE' }}"
+            },
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "data_type",
+              "value": "RELATED_TOPICS"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.startDate }} {{ $json.endDate }}"
+            },
+            {
+              "name": "h1",
+              "value": "en"
+            },
+            {
+              "name": "gl",
+              "value": "in"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        2192
+      ],
+      "id": "90c9aff4-4bf6-4e0d-bac0-f305466f4cc8",
+      "name": "Fetch SerpApi Related Topics",
+      "notes": "Last Week"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{ $env.SERP_API_KEY || 'YOUR_SERP_API_KEY_HERE' }}"
+            },
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "data_type",
+              "value": "GEO_MAP_0"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.startDate }} {{ $json.endDate }}"
+            },
+            {
+              "name": "h1",
+              "value": "en"
+            },
+            {
+              "name": "gl",
+              "value": "in"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        2000
+      ],
+      "id": "4cca98cf-b24b-48d7-87b9-4d3a9858462a",
+      "name": "Fetch SerpApi Interest By Region",
+      "notes": "Last Week"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        2000
+      ],
+      "id": "d21add03-7c13-411d-b808-d9b33f0ba8e8",
+      "name": "Wait2",
+      "webhookId": "d0c6d8af-488f-44a2-b923-0a5dc44ca056"
+    },
+    {
+      "parameters": {
+        "jsCode": "const outputItems = [];\n\n// This node expects a single item from 'Process SerpApi 14-Day Data'\nconst inputData = items[0]?.json;\n\nif (!inputData || !inputData.serpApiData) {\n    console.error(\"ERROR: Input data is missing or malformed for analytics.\");\n    outputItems.push({\n        json: {\n            status: \"Error\",\n            message: \"Missing or invalid input for analytics.\",\n            inputReceived: inputData || null\n        }\n    });\n    return outputItems;\n}\n\nconst Keyword = inputData.Keyword;\nconst timeframe = inputData.timeframe;\nconst startDate = inputData.startDate;\nconst endDate = inputData.endDate;\nconst serpApiData = inputData.serpApiData;\n\n// --- Extract Key Metrics ---\nconst averageInterest = serpApiData.averageInterest;\nconst dailyTrendsCount = serpApiData.dailyTrends.length;\n\n// Related Queries\nconst topQueries = serpApiData.relatedQueries.top || [];\nconst risingQueries = serpApiData.relatedQueries.rising || [];\nconst numTopQueries = topQueries.length;\nconst numRisingQueries = risingQueries.length;\n\n// Related Topics\nconst topTopics = serpApiData.relatedTopics.top || [];\nconst risingTopics = serpApiData.relatedTopics.rising || [];\nconst numTopTopics = topTopics.length;\nconst numRisingTopics = risingTopics.length;\n\n// Interest by Region\nconst interestByRegion = serpApiData.interestByRegion || [];\nconst numRegionsWithInterest = interestByRegion.filter(r => r.value > 0).length;\n\n// --- Derived Insights ---\n\n// Top N Rising Queries (e.g., top 5)\nconst top5RisingQueries = risingQueries.slice(0, 5).map(q => {\n    // Handle \"Breakout\" value for queries\n    const value = q.value === \"Breakout\" ? \"Breakout\" : `+${q.extracted_value}%`;\n    return `${q.query} (${value})`;\n});\n\n\n// Top N Regions by Interest (e.g., top 5)\nconst top5Regions = [...interestByRegion] // Create a copy to sort\n    .sort((a, b) => (b.extracted_value || 0) - (a.extracted_value || 0)) // Sort by extracted_value descending\n    .slice(0, 5)\n    .map(r => `${r.location}: ${r.extracted_value}`); // CORRECTED: Use r.location\n\n// Simple Trend Status based on average interest (example logic)\nlet trendStatus = \"Moderate Interest\";\nif (averageInterest >= 70) {\n    trendStatus = \"High Interest\";\n} else if (averageInterest < 30) {\n    trendStatus = \"Low Interest\";\n}\n\n\n// --- Construct Analytics Summary Output ---\noutputItems.push({\n    json: {\n        Keyword: Keyword,\n        timeframe: timeframe,\n        startDate: startDate,\n        endDate: endDate,\n        \n        // Overall Interest Metrics\n        averageInterestScore: averageInterest.toFixed(2),\n        dailyDataPoints: dailyTrendsCount,\n        trendStatus: trendStatus,\n\n        // Related Queries Summary\n        relatedQueriesSummary: {\n            totalTopQueries: numTopQueries,\n            totalRisingQueries: numRisingQueries,\n            top5RisingQueries: top5RisingQueries, // List of top rising queries\n            top5TopQueries: topQueries.slice(0,5).map(q => `${q.query} (${q.extracted_value})`) // List of top queries\n        },\n\n        // Related Topics Summary\n        relatedTopicsSummary: {\n            totalTopTopics: numTopTopics,\n            totalRisingTopics: numRisingTopics,\n            top5RisingTopics: risingTopics.slice(0, 5).map(t => {\n                // Handle \"Breakout\" value for topics\n                const value = t.value === \"Breakout\" ? \"Breakout\" : `+${t.extracted_value}%`;\n                return `${t.topic.title} (${value})`; // CORRECTED: Use t.topic.title\n            }),\n            top5TopTopics: topTopics.slice(0, 5).map(t => `${t.topic.title} (${t.extracted_value})`) // CORRECTED: Use t.topic.title\n        },\n\n        // Geographic Interest Summary\n        geographicInterestSummary: {\n            regionsWithInterest: numRegionsWithInterest,\n            top5RegionsByInterest: top5Regions\n        },\n\n        // You can also include the full raw data if needed for downstream nodes\n        // fullSerpApiData: serpApiData \n    }\n});\n\nreturn outputItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        1904
+      ],
+      "id": "edbee1d0-863f-47df-9df2-2aaba1beea98",
+      "name": "data analytics"
+    },
+    {
+      "parameters": {
+        "jsCode": "const outputItems = [];\n\n// When Merge mode is 'Append', 'items' will be an array of all raw responses\n// We need to find each specific response by its data_type\nlet serpApiInterestOverTimeResponse = null;\nlet serpApiRelatedQueriesResponse = null;\nlet serpApiRelatedTopicsResponse = null;\nlet serpApiInterestByRegionResponse = null;\n\n// Iterate through all appended items to identify them by their data_type\nfor (const item of items) {\n    const searchParams = item.json?.search_parameters;\n    if (searchParams) {\n        switch (searchParams.data_type) {\n            case \"TIMESERIES\":\n                serpApiInterestOverTimeResponse = item.json;\n                break;\n            case \"RELATED_QUERIES\":\n                serpApiRelatedQueriesResponse = item.json;\n                break;\n            case \"RELATED_TOPICS\":\n                serpApiRelatedTopicsResponse = item.json;\n                break;\n            case \"INTEREST_BY_REGION\":\n            case \"GEO_MAP_0\": // SerpApi sometimes returns GEO_MAP_0 for interest by region\n                serpApiInterestByRegionResponse = item.json;\n                break;\n            default:\n                console.warn(`Unknown SerpApi data_type encountered: ${searchParams.data_type}`);\n        }\n    }\n}\n\n// --- ROBUSTNESS CHECK ---\n// Ensure the primary interest over time response is valid as it contains core parameters\nif (!serpApiInterestOverTimeResponse || !serpApiInterestOverTimeResponse.search_parameters) {\n    console.error(\"ERROR: Primary SerpApi Interest Over Time response is missing or malformed. Cannot process data.\");\n    outputItems.push({\n        json: {\n            error: \"Missing or invalid primary SerpApi data.\",\n            details: \"Ensure 'Fetch SerpApi Interest Over Time' node is working and connected to Merge.\"\n        }\n    });\n    return outputItems; // Exit early if critical data is missing\n}\n\n// Extract brandName and timeframe from the primary response\nconst theKeyword = serpApiInterestOverTimeResponse.search_parameters.q;\nconst timeframe = serpApiInterestOverTimeResponse.search_parameters.date;\nconst startDate = timeframe.split(' ')[0];\nconst endDate = timeframe.split(' ')[1];\n\n// Extract the full 14-day daily trend data\nconst serpApiFullDailyTrends = serpApiInterestOverTimeResponse.interest_over_time?.timeline_data || [];\n\n// Calculate average interest for the full 14 days\nconst calculateAverage = (dailyTrends) => {\n    if (dailyTrends.length === 0) return 0;\n    const total = dailyTrends.reduce((sum, day) => {\n        return sum + (day.values && day.values.length > 0 ? day.values[0].extracted_value : 0);\n    }, 0);\n    return total / dailyTrends.length;\n};\nconst serpApiAverageInterest = calculateAverage(serpApiFullDailyTrends);\n\n// --- Extract Related Queries, Topics, and Interest by Region ---\n// Use optional chaining and default to empty arrays/objects for robustness\nconst relatedQueriesTop = serpApiRelatedQueriesResponse?.related_queries?.top || [];\nconst relatedQueriesRising = serpApiRelatedQueriesResponse?.related_queries?.rising || [];\nconst relatedTopicsTop = serpApiRelatedTopicsResponse?.related_topics?.top || [];\nconst relatedTopicsRising = serpApiRelatedTopicsResponse?.related_topics?.rising || [];\nconst interestByRegion = serpApiInterestByRegionResponse?.interest_by_region || [];\n\n// --- Construct the single output item for the full 14-day period ---\noutputItems.push({\n    json: {\n        Keyword: theKeyword,\n        timeframe: timeframe,\n        startDate: startDate, // Add start and end dates directly\n        endDate: endDate,\n        serpApiData: {\n            averageInterest: serpApiAverageInterest,\n            dailyTrends: serpApiFullDailyTrends,\n            relatedQueries: { top: relatedQueriesTop, rising: relatedQueriesRising },\n            relatedTopics: { top: relatedTopicsTop, rising: relatedTopicsRising },\n            interestByRegion: interestByRegion\n        },\n        // You can add a status/error field here if any of the sub-fetches failed\n        // e.g., if (!serpApiRelatedQueriesResponse) relatedQueriesStatus: \"missing\"\n    }\n});\n\nreturn outputItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1904
+      ],
+      "id": "7dacb0ba-0671-43c4-a3ee-57e0e4d9d948",
+      "name": "Combine data"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -16,
+        1872
+      ],
+      "id": "08289ca8-3f94-4912-9ce2-23a37c380bd9",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "function formatDate(date) {\n  return date.toISOString().split('T')[0];\n}\n\nconst today = new Date();\n\n// End date will be yesterday\nconst endDate = new Date(today);\nendDate.setDate(today.getDate() - 1);\n\n// Start date will be 14 days before the end date (covering 14 days)\nconst startDate = new Date(endDate);\nstartDate.setDate(endDate.getDate() - 13); // 13 days before for a total of 14 days\n\nreturn [\n  {\n    json: {\n      startDate: formatDate(startDate),\n      endDate: formatDate(endDate),\n      keyword: $input.first().json.keyword// Your brand name\n    }\n  }\n];"
+      },
+      "id": "40b8af3c-18a9-4fb9-bdfd-1bbc5050efdd",
+      "name": "Define Weeks",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -688,
+        1856
+      ],
+      "notesInFlow": true,
+      "typeVersion": 2,
+      "notes": "Defines what the weeks are"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{ $env.SERP_API_KEY || 'YOUR_SERP_API_KEY_HERE' }}"
+            },
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "data_type",
+              "value": "RELATED_QUERIES"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.startDate }} {{ $json.endDate }}"
+            },
+            {
+              "name": "h1",
+              "value": "en"
+            },
+            {
+              "name": "gl",
+              "value": "in"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        1808
+      ],
+      "id": "d56350ba-d82a-4c4a-b94c-180bae830224",
+      "name": "Fetch SerpApi Related Queries",
+      "notes": "Last Week"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{ $env.SERP_API_KEY || 'YOUR_SERP_API_KEY_HERE' }}"
+            },
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "data_type",
+              "value": "TIMESERIES"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.startDate }} {{ $json.endDate }}"
+            },
+            {
+              "name": "h1",
+              "value": "en"
+            },
+            {
+              "name": "gl",
+              "value": "in"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        1616
+      ],
+      "id": "7ad155ca-d158-4fb3-8c65-5758b452f2e2",
+      "name": "Fetch SerpApi Interest Over Time",
+      "notes": "Last Week"
+    },
+    {
+      "parameters": {
+        "path": "fe5d83b4-bb5b-4082-be8a-2efd0d6d8218",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1808,
+        2992
+      ],
+      "id": "036a2d16-4758-4a7e-a902-1f03ca81d117",
+      "name": "Webhook",
+      "webhookId": "fe5d83b4-bb5b-4082-be8a-2efd0d6d8218"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Function to generate UUID v4\nfunction generateUUID() {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\n\nreturn {\n  json: {\n    uuid: generateUUID()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1360,
+        2720
+      ],
+      "id": "85b1cd40-5ecc-407d-a001-02c6ceecbf49",
+      "name": "generate UUID"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        2720
+      ],
+      "id": "cd5cec63-2b2a-4f3d-9762-551117ab4e0d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "keywords_analysis",
+          "mode": "list",
+          "cachedResultName": "keywords_analysis"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "keyword": "={{ $json.Keyword }}",
+            "timeframe": "={{ $json.timeframe }}",
+            "start_date": "={{ $json.startDate }}",
+            "end_date": "={{ $json.endDate }}",
+            "average_interest_score": "={{ $json.averageInterestScore }}",
+            "daily_data_points": "={{ $json.dailyDataPoints }}",
+            "trend_status": "={{ $json.trendStatus }}",
+            "related_queries_summary": "={{ $json.relatedQueriesSummary }}",
+            "related_topics_summary": "={{ $json.relatedTopicsSummary }}",
+            "geographic_interest_summary": "={{ $json.geographicInterestSummary }}",
+            "session_id": "={{ $('generate UUID').first().json.uuid }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timeframe",
+              "displayName": "timeframe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "end_date",
+              "displayName": "end_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_interest_score",
+              "displayName": "average_interest_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "daily_data_points",
+              "displayName": "daily_data_points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trend_status",
+              "displayName": "trend_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "related_queries_summary",
+              "displayName": "related_queries_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "related_topics_summary",
+              "displayName": "related_topics_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "geographic_interest_summary",
+              "displayName": "geographic_interest_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        2768
+      ],
+      "id": "4fd7c98e-25c3-4ada-8f3b-d67f4fdf9046",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "leAavLwAJlepu6MD",
+          "name": "Postgres account 9"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Define Weeks": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch SerpApi Related Queries",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch SerpApi Related Topics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch SerpApi Interest Over Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SerpApi Interest Over Time": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SerpApi Related Queries": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch SerpApi Related Topics": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch SerpApi Interest By Region": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Combine data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data analytics": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "generate UUID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Define Weeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine data": {
+      "main": [
+        [
+          {
+            "node": "data analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleaning": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Cleaning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Fetch SerpApi Interest By Region",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "generate UUID": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "750af564-350e-4624-a45b-6e89a79e06eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27fbda44f86ea81ed9bbe0d4081660f0cc0ec2ced8762c283977f4999a56c16e"
+  },
+  "id": "762jvsC7moin9Dbp",
+  "tags": []
+}
