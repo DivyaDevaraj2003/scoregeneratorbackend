@@ -21,7 +21,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "twitter_api_bearer_token"
+              "value": "{{twitter_api_bearer_token}}"
             }
           ]
         },
@@ -86,7 +86,7 @@
           "parameters": [
             {
               "name": "X-API-Key",
-              "value": "twitter_api_key"
+              "value": "{{twitter_api_key}}"
             }
           ]
         },
