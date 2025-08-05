@@ -22,7 +22,7 @@ The workflow takes a company name as input and produces a detailed analysis of i
 ### Node Structure
 1. **Company Name Input** (`formTrigger`)
    - Web form for company name entry
-   - Example placeholder: "Coca-Cola"
+   - Example placeholder: "LEGO"
 
 2. **Find Top 3 Competitors** (`langchain.agent`)
    - AI-powered competitor identification
