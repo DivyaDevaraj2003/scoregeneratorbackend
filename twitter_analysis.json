@@ -1,0 +1,690 @@
+
+{
+  "name": "real",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2016,
+        512
+      ],
+      "id": "8fb89795-c9b0-4dda-8b19-60add2787961",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.twitter.com/2/users/by/username/{{$node[\"Set Analysis Parameters\"].json[\"twitterHandle\"].replace(\"@\", \"\")}}?user.fields=created_at,username,description,public_metrics,location,profile_image_url,url,verified,verified_type",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer AAAAAAAAAAAAAAAAAAAAANpP3QEAAAAAX4IHGuu%2FuzXw%2BU%2FGCVVbdehELSY%3DoSHtU7v6t0k1I5XiM9EtDD9RmSydxkLy54HG1bwi5D2mPDqWuu"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1120,
+        544
+      ],
+      "id": "b496601e-df99-438a-b446-a32ca38d27bb",
+      "name": "Get Profile Info (Direct API Call)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be6907e7-a82a-4290-8803-5d1bc8dd8242",
+              "name": "=twitterHandle",
+              "value": "@KalyanJewellers",
+              "type": "string"
+            },
+            {
+              "id": "aeded555-2090-42dc-856a-959433cb598e",
+              "name": "daysToCrawl",
+              "value": 7,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1360,
+        544
+      ],
+      "id": "825a70f9-2e0f-4880-8a67-37de546005c1",
+      "name": "Set Analysis Parameters"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.twitterapi.io/twitter/user/last_tweets",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ $json.data.id }}"
+            },
+            {
+              "name": "includeReplies",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "9aa9377ef4b5429995dc88cb29201177"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -928,
+        176
+      ],
+      "id": "c13fbf5d-a9d9-4166-b366-efa824141019",
+      "name": "Get Tweets from TwitterAPI.io"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filteredTweets = [];\n\nfor (const item of items) {\n  if (item.json && item.json.data && item.json.data.tweets) {\n    const tweets = item.json.data.tweets;\n    for (const tweet of tweets) {\n      let cleanedText = tweet.text; // Start with the original text\n\n      // Split the text to check the first word\n      const words = tweet.text.split(' ');\n\n      // Check if the first word exists and starts with '@'\n      if (words.length > 0 && words[0].startsWith('@')) {\n        // If it's a username, remove it and join the rest of the words back together\n        cleanedText = words.slice(1).join(' ');\n      }\n\n      filteredTweets.push({\n        id: tweet.id,\n        text: cleanedText, // Use the (possibly cleaned) text\n        retweetCount: tweet.retweetCount,\n        replyCount: tweet.replyCount,\n        likeCount: tweet.likeCount,\n        quoteCount: tweet.quoteCount,\n        viewCount: tweet.viewCount,\n        createdAt: tweet.createdAt,\n        conversationId: tweet.conversationId\n      });\n    }\n  }\n}\n\nreturn filteredTweets;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        176
+      ],
+      "id": "cfdf67f3-20d8-4692-8d37-daa33bc1d14f",
+      "name": "filter needed fields"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/tweet/replies",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tweetId",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": " X-API-Key",
+              "value": "{{X-API-Key}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -288,
+        -144
+      ],
+      "id": "5535ee1f-bbaf-43c4-82e3-a261773085e2",
+      "name": "get replies of a tweet"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        176
+      ],
+      "id": "2196f468-d706-4382-a4e2-d3c0aaf3d3dc",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        272
+      ],
+      "id": "bb69890c-d189-4a1a-aeb1-ad6dee59ab6d",
+      "name": "Merge",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        64
+      ],
+      "id": "2834ca67-7b8f-443d-bf0f-674c67d97ba8",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assume the input is a single item with a 'tweets' array.\nconst tweets = items[0].json.tweets;\n\n// Create a new array to store the filtered tweet data.\nconst filteredTweets = [];\n\n// Loop through each tweet in the input array.\nfor (const tweet of tweets) {\n  // Remove the first word (username) from the text.\n  // Split the text into an array of words, remove the first element, and then join the rest back together.\n  const cleanedText = tweet.text.split(' ').slice(1).join(' ');\n\n  // Create a new object with only the desired fields.\n  const newTweet = {\n    id: tweet.id,\n    text: cleanedText, // Use the cleaned text\n    inReplyToId: tweet.inReplyToId\n  };\n\n  // Add the new object to the filtered list.\n  filteredTweets.push(newTweet);\n}\n\n// Return the new list in the standard n8n format.\nreturn [{\n  json: {\n    filteredTweets\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -144
+      ],
+      "id": "f47f6231-cce9-406f-b962-6e41429455cf",
+      "name": "filter replies"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The entire input data is available in the 'items' variable.\nconst inputData = items;\n\n// Create a new JSON object to hold the output.\nconst outputData = {\n  fullJson: inputData,\n  inReplyToIdOfFirstTweet: null\n};\n\n// Safely check for the existence of the tweets array and the first tweet.\nif (inputData && inputData.length > 0 && Array.isArray(inputData[0].json.filteredTweets) && inputData[0].json.filteredTweets.length > 0) {\n  // Extract the inReplyToId from the first tweet in the filteredTweets array.\n  outputData.inReplyToIdOfFirstTweet = inputData[0].json.filteredTweets[0].inReplyToId;\n}\n\n// Return the new JSON object in the format n8n expects.\nreturn [{\n  json: outputData\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -144
+      ],
+      "id": "68a04566-f14f-4ae8-b841-a5fb0356a766",
+      "name": "merge filtered replies"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $input.item.json.toJsonString() }}\n\n# Twitter Account Analysis Prompt\n\nYou are a social media analytics expert. Analyze the provided Twitter data and generate a comprehensive engagement analysis report.\n\n## Data Structure Understanding:\n- **Parent Tweets**: Located in the \"data\" array, each containing tweet metrics (retweetCount, replyCount, likeCount, viewCount, createdAt)\n- **Replies**: Located in \"fullJson\" arrays, containing public responses to parent tweets\n- **Matching Logic**: Match replies using \"inReplyToId\" field with parent tweet \"id\" field\n\n## Analysis Requirements:\n\n### 1. Engagement Metrics Analysis\n- Calculate average engagement rates (likes, retweets, replies, views) across all tweets\n- Identify top-performing tweets by total engagement\n- Analyze engagement patterns by content type/topic\n\n### 2. Content Topic Classification\nCategorize each parent tweet into topics such as:\n- Personal celebrations/greetings\n- Film industry/entertainment\n- Political/social commentary  \n- Condolences/tributes\n- Professional announcements\n- Current events/news\n\n### 3. Reply Sentiment Analysis\nFor each parent tweet:\n- Count total replies\n- Classify replies as: Positive, Negative, or Neutral\n- Identify common themes in replies\n- Note any controversial or polarizing content\n\n### 4. Engagement Quality Assessment\n- Distinguish between genuine engagement vs. promotional content\n- Identify which content types drive meaningful conversations\n- Analyze reply-to-like ratios for engagement depth\n\n## Output Format:\nProvide analysis in the following JSON structure:\n\n```json\n{\n  \"account_overview\": {\n    \"total_tweets_analyzed\": number,\n    \"average_engagement_rate\": number,\n    \"top_performing_tweet_topic\": \"string\"\n  },\n  \"topic_performance\": {\n    \"high_engagement_topics\": [\n      {\n        \"topic\": \"string\",\n        \"avg_likes\": number,\n        \"avg_retweets\": number,\n        \"avg_replies\": number,\n        \"sample_tweet\": \"string\"\n      }\n    ],\n    \"low_engagement_topics\": [\n      {\n        \"topic\": \"string\", \n        \"avg_likes\": number,\n        \"avg_retweets\": number,\n        \"avg_replies\": number\n      }\n    ]\n  },\n  \"sentiment_analysis\": {\n    \"positive_engagement_topics\": [\n      {\n        \"topic\": \"string\",\n        \"positive_reply_percentage\": number,\n        \"common_positive_themes\": [\"string\"]\n      }\n    ],\n    \"negative_engagement_topics\": [\n      {\n        \"topic\": \"string\",\n        \"negative_reply_percentage\": number,\n        \"common_negative_themes\": [\"string\"]\n      }\n    ]\n  },\n  \"strengths\": [\n    \"string - specific observations about what works well\"\n  ],\n  \"weaknesses\": [\n    \"string - specific areas for improvement\"\n  ],\n  \"recommendations\": [\n    \"string - actionable suggestions based on data\"\n  ]\n}\n```\n\n## Analysis Guidelines:\n- Focus on quantifiable insights backed by the data\n- Identify patterns across multiple tweets, not just individual posts\n- Consider cultural context (appears to be Malayalam/Indian entertainment industry)\n- Distinguish between organic engagement and potential bot/spam replies\n- Provide specific examples with metrics to support conclusions\n\nAnalyze the provided Twitter data and generate the comprehensive report following this structure."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        0,
+        64
+      ],
+      "id": "4e96f934-6095-41b9-add1-0022e0233671",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hDaExfJiC1ZG5Zdz",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "twitter_analytics",
+          "mode": "list",
+          "cachedResultName": "twitter_analytics"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "total_tweets_analyzed": "={{ $json.account_overview.total_tweets_analyzed }}",
+            "average_engagement_rate": "={{ $json.account_overview.average_engagement_rate }}",
+            "top_performing_tweet_topic": "={{ $json.account_overview.top_performing_tweet_topic }}",
+            "high_engagement_topics": "={{ $json.topic_performance.high_engagement_topics }}",
+            "low_engagement_topics": "={{ $json.topic_performance.low_engagement_topics }}",
+            "strengths": "={{ $json.strengths }}",
+            "weaknesses": "={{ $json.weaknesses }}",
+            "recommendations": "={{ $json.recommendations }}",
+            "Brand_name": "={{ $json.data.name }}",
+            "session_id": "={{ $json.uuid }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "analysis_date",
+              "displayName": "analysis_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_tweets_analyzed",
+              "displayName": "total_tweets_analyzed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_engagement_rate",
+              "displayName": "average_engagement_rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_performing_tweet_topic",
+              "displayName": "top_performing_tweet_topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "high_engagement_topics",
+              "displayName": "high_engagement_topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "low_engagement_topics",
+              "displayName": "low_engagement_topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "strengths",
+              "displayName": "strengths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "weaknesses",
+              "displayName": "weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommendations",
+              "displayName": "recommendations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Brand_name",
+              "displayName": "Brand_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        720
+      ],
+      "id": "3c711da3-a028-4911-9fa7-6a6dce721254",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "n13Uu7vsbmbLLjpR",
+          "name": "Postgres account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Parse the JSON string from the text field\nconst jsonString = $json.content.parts[0].text;\nconst parsedJson = JSON.parse(jsonString);\n\nreturn parsedJson;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        80
+      ],
+      "id": "20a09bcc-942d-4bef-a3a5-3b0a20da511f",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        496,
+        704
+      ],
+      "id": "b09ca9e3-0a16-48dd-a0b5-89ca387a50f5",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f0f6724-8fbe-407f-889d-5435a0234e1d",
+              "name": "data.name",
+              "value": "={{ $json.data.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -736,
+        544
+      ],
+      "id": "8b6884a9-89c1-451a-8f46-4fbb1ffe6f99",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Function to generate UUID v4\nfunction generateUUID() {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\n\nreturn {\n  json: {\n    uuid: generateUUID()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1552,
+        736
+      ],
+      "id": "98491e63-5e07-4d9b-9fcf-e4051f2a84d2",
+      "name": "session_id"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "session_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Profile Info (Direct API Call)": {
+      "main": [
+        [
+          {
+            "node": "Get Tweets from TwitterAPI.io",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Analysis Parameters": {
+      "main": [
+        [
+          {
+            "node": "Get Profile Info (Direct API Call)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Tweets from TwitterAPI.io": {
+      "main": [
+        [
+          {
+            "node": "filter needed fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter needed fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get replies of a tweet": {
+      "main": [
+        [
+          {
+            "node": "filter replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "get replies of a tweet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter replies": {
+      "main": [
+        [
+          {
+            "node": "merge filtered replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge filtered replies": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "session_id": {
+      "main": [
+        [
+          {
+            "node": "Set Analysis Parameters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "02818749-c1a1-4ca3-bb6d-5dd9efcc4e8d",
+  "meta": {
+    "instanceId": "27fbda44f86ea81ed9bbe0d4081660f0cc0ec2ced8762c283977f4999a56c16e"
+  },
+  "id": "rj6IiSoscFXN19fn",
+  "tags": []
+}
