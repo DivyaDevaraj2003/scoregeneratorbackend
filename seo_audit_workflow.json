@@ -1,0 +1,464 @@
+{
+  "name": "My workflow 26",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SEO Audit",
+        "formDescription": "Enter the URL you want to audit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Landing Page Url",
+              "placeholder": "https://n8n.io",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6462beb2-5004-4d15-9f2e-0246eab8ba8f",
+      "name": "Landing Page Url",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -640,
+        80
+      ],
+      "typeVersion": 2.2,
+      "webhookId": "d64d03f3-4550-497b-b380-d978e7134099"
+    },
+    {
+      "parameters": {
+        "jsCode": "const htmlContent = $input.first().json.data;\n\nconst requestBody = {\n  model: \"claude-3-haiku-20240307\",\n  max_tokens: 8192, // Kept a reasonable limit for the expanded task\n  messages: [\n    {\n      role: \"user\",\n      content: `You are the best SEO Manager and a senior full-stack developer in Thrissur, Kerala — a world-class expert in technical SEO, content strategy, and link building.\n\nYour task is to create a complete **on-page SEO audit and link analysis** based on the given HTML content.\n\nReturn ONLY a single, **valid JSON object** matching this exact format:\n\n{\n  \"on_page_audit\": {\n    \"technical_audit\": {\n      \"meta_tags\": \"string\",\n      \"structured_data\": \"string\",\n      \"url_structure\": \"string\",\n      \"internal_linking\": \"string\",\n      \"mobile_optimization\": \"string\",\n      \"page_speed_factors\": \"string\",\n      \"crawlability_issues\": \"string\",\n      \"performance_issues\": \"string\",\n      \"accessibility\": \"string\",\n      \"security_assessment\": \"string\",\n      \"technical_audit_scores\": {\n        \"overall_technical_health\": { \"score\": 0, \"comment\": \"string\" },\n        \"meta_tags_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"performance_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"mobile_friendliness_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"structured_data_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"crawlability_score\": { \"score\": 0, \"comment\": \"string\" }\n      },\n      \"critical_issues\": [\n        {\n          \"title\": \"string\",\n          \"description\": \"string\",\n          \"priority_score\": 0,\n          \"impact_level\": \"high | medium | low\",\n          \"estimated_fix_time\": \"string\"\n        }\n      ],\n      \"quick_wins\": [\n        {\n          \"title\": \"string\",\n          \"description\": \"string\",\n          \"expected_impact\": \"string\",\n          \"implementation_difficulty\": \"easy | medium | hard\"\n        }\n      ]\n    },\n    \"content_audit\": {\n      \"content_audit_scores\": {\n        \"overall_content_quality_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"keyword_optimization_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"content_structure_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"readability_score\": { \"score\": 0, \"comment\": \"string\" },\n        \"user_intent_alignment_score\": { \"score\": 0, \"comment\": \"string\" }\n      },\n      \"keyword_analysis\": {\n        \"primary_keywords_identified\": [\"string\"],\n        \"secondary_keywords_identified\": [\"string\"],\n        \"long_tail_opportunities\": [\"string\"],\n        \"keyword_density_analysis\": {\n          \"over_optimized_keywords\": [\"string\"],\n          \"under_optimized_keywords\": [\"string\"],\n          \"optimal_keywords\": [\"string\"]\n        },\n        \"semantic_keywords_missing\": [\"string\"],\n        \"keyword_cannibalization_risk\": [\"string\"],\n        \"search_intent_analysis\": {\n          \"primary_intent\": \"informational | navigational | transactional | commercial\",\n          \"intent_alignment_score\": 0,\n          \"content_gaps_for_intent\": [\"string\"]\n        },\n        \"competitor_keyword_gaps\": [\"string (keywords competitors rank for but this page doesn't target)\"],\n        \"featured_snippet_opportunities\": [\"string\"],\n        \"voice_search_optimization_keywords\": [\"string\"]\n      },\n      \"content_structure_analysis\": {\n        \"heading_hierarchy_issues\": [\"string\"],\n        \"content_length_assessment\": \"string\",\n        \"internal_linking_opportunities\": [\"string\"],\n        \"content_freshness_score\": 0,\n        \"e_a_t_signals\": {\n          \"expertise_indicators\": [\"string\"],\n          \"authority_signals\": [\"string\"],\n          \"trust_signals\": [\"string\"],\n          \"missing_e_a_t_elements\": [\"string\"]\n        }\n      },\n      \"user_experience_content\": {\n        \"readability_issues\": [\"string\"],\n        \"content_formatting_issues\": [\"string\"],\n        \"cta_optimization\": \"string\",\n        \"multimedia_optimization\": \"string\"\n      }\n    }\n  },\n  \"link_analysis\": {\n    \"outgoing_link_assessment\": \"string (Analyze all external <a> tags, their anchor text, rel attributes like nofollow/ugc/sponsored, and the relevance of the linked domains.)\",\n    \"inferred_authority_assessment\": \"string (Based on brand signals, content quality, and E-A-T indicators within the HTML, provide an educated guess on the likely strength and trustworthiness of the site's backlink profile.)\",\n    \"link_building_opportunities\": {\n      \"content_based_strategies\": [\"string (Suggest 2-3 specific content ideas, like guides, tools, or data studies, that would naturally attract links in this industry.)\"],\n      \"local_link_opportunities\": [\"string (Suggest partnerships with local Thrissur/Kerala businesses, event sponsorships, or local directories.)\"],\n      \"partnership_opportunities\": [\"string (Suggest broader industry partnerships or collaborations that could result in backlinks.)\"]\n    }\n  }\n}\n\nStrict Rules:\n- Output must begin with { and end with }\n- Return only valid JSON — no markdown, no text, no explanations, no headings\n- Do not wrap your response in code blocks\n- Everything must be parsable by JSON.parse()\n- Provide specific, actionable insights based on the actual HTML content\n- Include quantitative scores (0-100) for all scoring metrics\n- Focus heavily on keyword analysis and search intent optimization\n\nHere is the HTML of the landing page:\n${htmlContent}`\n    }\n  ]\n};\n\nreturn requestBody;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        -112
+      ],
+      "id": "4aa88106-a34c-4620-b16e-361c8d3e2f1b",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Enhanced HTML content cleaner for SEO audit workflow\n// Add this as a Code node between \"Scrape Website\" and your existing Code nodes\n\nconst htmlContent = $input.first().json.data;\n\nfunction cleanHtmlForSeoAudit(html) {\n  if (!html) return '';\n  \n  try {\n    // Remove script tags and their content completely\n    html = html.replace(/<script[\\s\\S]*?<\\/script>/gi, '');\n    \n    // Remove style tags and their content\n    html = html.replace(/<style[\\s\\S]*?<\\/style>/gi, '');\n    \n    // Remove comments\n    html = html.replace(/<!--[\\s\\S]*?-->/g, '');\n    \n    // Remove inline styles (keep the elements but remove style attributes)\n    html = html.replace(/\\s+style\\s*=\\s*[\"'][^\"']*[\"']/gi, '');\n    \n    // Remove common non-SEO attributes but keep SEO-important ones\n    const attributesToRemove = [\n      'onclick', 'onload', 'onmouseover', 'onmouseout', 'onfocus', 'onblur',\n      'data-[\\\\w-]*', 'class(?!=\"[^\"]*schema)', 'id(?!=\"[^\"]*heading)'\n    ];\n    \n    attributesToRemove.forEach(attr => {\n      const regex = new RegExp(`\\\\s+${attr}\\\\s*=\\\\s*[\"'][^\"']*[\"']`, 'gi');\n      html = html.replace(regex, '');\n    });\n    \n    // Keep only SEO-relevant tags and their content\n    const seoRelevantContent = [];\n    \n    // Extract title\n    const titleMatch = html.match(/<title[^>]*>(.*?)<\\/title>/i);\n    if (titleMatch) {\n      seoRelevantContent.push(`<title>${titleMatch[1]}</title>`);\n    }\n    \n    // Extract meta tags (description, keywords, robots, etc.)\n    const metaTags = html.match(/<meta[^>]*>/gi) || [];\n    metaTags.forEach(tag => {\n      if (tag.match(/name\\s*=\\s*[\"'](description|keywords|robots|author|viewport|generator)/i) ||\n          tag.match(/property\\s*=\\s*[\"'](og:|twitter:|article:|fb:)/i) ||\n          tag.match(/http-equiv/i)) {\n        seoRelevantContent.push(tag);\n      }\n    });\n    \n    // Extract headings (h1-h6) with their content\n    const headings = html.match(/<h[1-6][^>]*>.*?<\\/h[1-6]>/gi) || [];\n    seoRelevantContent.push(...headings);\n    \n    // Extract main content areas\n    const contentSelectors = [\n      /<main[^>]*>[\\s\\S]*?<\\/main>/gi,\n      /<article[^>]*>[\\s\\S]*?<\\/article>/gi,\n      /<section[^>]*>[\\s\\S]*?<\\/section>/gi,\n      /<div[^>]*class[^>]*content[^>]*>[\\s\\S]*?<\\/div>/gi,\n      /<div[^>]*id[^>]*content[^>]*>[\\s\\S]*?<\\/div>/gi\n    ];\n    \n    contentSelectors.forEach(selector => {\n      const matches = html.match(selector) || [];\n      seoRelevantContent.push(...matches);\n    });\n    \n    // Extract all paragraph content\n    const paragraphs = html.match(/<p[^>]*>.*?<\\/p>/gi) || [];\n    seoRelevantContent.push(...paragraphs);\n    \n    // Extract navigation elements\n    const navElements = html.match(/<nav[^>]*>[\\s\\S]*?<\\/nav>/gi) || [];\n    seoRelevantContent.push(...navElements);\n    \n    // Extract footer content\n    const footerElements = html.match(/<footer[^>]*>[\\s\\S]*?<\\/footer>/gi) || [];\n    seoRelevantContent.push(...footerElements);\n    \n    // Extract image alt texts and titles\n    const images = html.match(/<img[^>]*>/gi) || [];\n    const imageInfo = images.map(img => {\n      const altMatch = img.match(/alt\\s*=\\s*[\"']([^\"']*)[\"']/i);\n      const titleMatch = img.match(/title\\s*=\\s*[\"']([^\"']*)[\"']/i);\n      const srcMatch = img.match(/src\\s*=\\s*[\"']([^\"']*)[\"']/i);\n      \n      let imgInfo = '<img';\n      if (srcMatch) imgInfo += ` src=\"${srcMatch[1]}\"`;\n      if (altMatch) imgInfo += ` alt=\"${altMatch[1]}\"`;\n      if (titleMatch) imgInfo += ` title=\"${titleMatch[1]}\"`;\n      imgInfo += '>';\n      \n      return imgInfo;\n    });\n    seoRelevantContent.push(...imageInfo);\n    \n    // Extract links with their anchor text\n    const links = html.match(/<a[^>]*>.*?<\\/a>/gi) || [];\n    seoRelevantContent.push(...links);\n    \n    // Join all content and clean up whitespace\n    let cleanedHtml = seoRelevantContent.join('\\n');\n    \n    // Remove excessive whitespace\n    cleanedHtml = cleanedHtml.replace(/\\s+/g, ' ');\n    cleanedHtml = cleanedHtml.replace(/>\\s+</g, '><');\n    \n    // Additional cleanup: remove empty tags\n    cleanedHtml = cleanedHtml.replace(/<(\\w+)[^>]*>\\s*<\\/\\1>/g, '');\n    \n    return cleanedHtml.trim();\n    \n  } catch (error) {\n    console.error('Error cleaning HTML:', error);\n    // Fallback: just remove scripts, styles, and comments\n    return html\n      .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n      .replace(/<!--[\\s\\S]*?-->/g, '')\n      .replace(/\\s+/g, ' ')\n      .trim();\n  }\n}\n\n// Function to estimate token count (rough approximation)\nfunction estimateTokenCount(text) {\n  // Rough estimation: 1 token ≈ 4 characters for English text\n  // For HTML, we'll be more conservative: 1 token ≈ 3 characters\n  return Math.ceil(text.length / 3);\n}\n\n// Clean the HTML content\nlet cleanedContent = cleanHtmlForSeoAudit(htmlContent);\n\n// Check if still too large and truncate if necessary\nconst maxTokens = 180000; // Leave some buffer below the 200k limit\nlet estimatedTokens = estimateTokenCount(cleanedContent);\n\nif (estimatedTokens > maxTokens) {\n  // Calculate how much to keep\n  const maxChars = maxTokens * 3;\n  cleanedContent = cleanedContent.substring(0, maxChars);\n  \n  // Try to cut at a reasonable place (end of a tag)\n  const lastTagEnd = cleanedContent.lastIndexOf('>');\n  if (lastTagEnd > maxChars * 0.9) { // If we can find a tag end in the last 10%\n    cleanedContent = cleanedContent.substring(0, lastTagEnd + 1);\n  }\n  \n  cleanedContent += '\\n\\n[Content truncated due to size limits]';\n}\n\n// Return the cleaned content\nreturn {\n  data: cleanedContent,\n  originalSize: htmlContent.length,\n  cleanedSize: cleanedContent.length,\n  estimatedTokens: estimateTokenCount(cleanedContent),\n  compressionRatio: ((htmlContent.length - cleanedContent.length) / htmlContent.length * 100).toFixed(1) + '%'\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -144
+      ],
+      "id": "676d2a80-43e0-4b68-8279-17075501c32e",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-1.5-flash-latest",
+          "mode": "list",
+          "cachedResultName": "models/gemini-1.5-flash-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert JSON parsing and formatting utility. Your sole function is to receive text and return a clean, valid JSON object.\n\n**Instructions:**\n1.  **Handle Markdown:** The input may be wrapped in a markdown code block (e.g., ` ```json ... ``` ` or ` ``` ... ``` `). You **must** remove these starting and ending fences before processing the content.\n2.  **Parse JSON:** Carefully parse the core string content into a JSON object.\n3.  **Unescape Characters:** Correctly unescape all special characters. For instance, `\\\"` must become `\"` and `\\n` should be handled appropriately for formatting.\n4.  **Preserve Data:** Do NOT alter, add, or remove any of the original keys, values, or the data structure.\n5.  **Output Raw JSON Only:** Your final output must be **only** the valid JSON object. Do not add any text, comments, or explanations before or after the JSON.\n\n**Here is the text to convert:**\n{{ $json.content.parts[0].text }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -32
+      ],
+      "id": "204a3788-3370-4f4f-9ee5-c02b66ebaf01",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "x01bPEHtoNWDPqpF",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "scrape",
+        "url": "={{ $('Landing Page Url').item.json['Landing Page Url'] }}",
+        "scrapeOptions": {
+          "options": {
+            "formats": [
+              "rawHtml"
+            ],
+            "headers": {}
+          }
+        },
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        -128
+      ],
+      "id": "3ca5da44-9bb1-4eb0-a0bd-43c4c272d9d8",
+      "name": "Scrape a url and get its content",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "NnOv3g23ZGvEBg6w",
+          "name": "Firecrawl account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the JSON output from the previous Firecrawl node\nconst firecrawlOutput = $input.first().json;\n\n// Extract the raw HTML content from the correct path\nconst htmlContent = firecrawlOutput.data.rawHtml;\n\n// Return the HTML in a new object for the next node to use\nreturn [{\n  json: {\n    data: htmlContent\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -144
+      ],
+      "id": "3bdcd845-6486-4293-8af7-de5935140103",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "seoauditreport",
+          "mode": "list",
+          "cachedResultName": "seoauditreport"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "technical_audit": "={{ $json.on_page_audit.technical_audit }}",
+            "content_audit": "={{ $json.on_page_audit.content_audit }}",
+            "link_analysis": "={{ $json.on_page_audit.link_analysis }}",
+            "sessionid": "={{ $json.uuid }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sessionid",
+              "displayName": "sessionid",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "technical_audit",
+              "displayName": "technical_audit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content_audit",
+              "displayName": "content_audit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link_analysis",
+              "displayName": "link_analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        848,
+        496
+      ],
+      "id": "f0adf494-0198-4fb6-b176-94a83c1d5621",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "xzqbyUPHftJJxscn",
+          "name": "Postgres account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.messages[0].content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -112
+      ],
+      "id": "6bf9c6f9-12dd-4d49-b7b6-52df295d584c",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "x01bPEHtoNWDPqpF",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the first item from the incoming data\nconst item = $input.first();\n\ntry {\n  // 1. Navigate to the text field\n  let rawText = item.json.content.parts[0].text;\n\n  // 2. Check for and remove markdown fences\n  if (rawText.startsWith(\"```json\")) {\n    // Find the end of the first line and the start of the last line\n    const firstNewline = rawText.indexOf('\\n');\n    const lastBackticks = rawText.lastIndexOf('```');\n\n    // If both are found, slice the string between them\n    if (firstNewline !== -1 && lastBackticks !== -1) {\n      rawText = rawText.substring(firstNewline + 1, lastBackticks).trim();\n    }\n  }\n\n  // 3. Parse the clean string to create a proper JavaScript object\n  const finalJson = JSON.parse(rawText);\n\n  // 4. Return the clean JSON object\n  return {\n    json: finalJson\n  };\n\n} catch (error) {\n  // If anything goes wrong, return a clear error message\n  return {\n    json: {\n      error: \"Failed to parse JSON from the input string.\",\n      details: error.message,\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        464
+      ],
+      "id": "4c9326d3-ef96-4bf8-980e-bc093c115a6b",
+      "name": "Code5"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Function to generate UUID v4\nfunction generateUUID() {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\n\nreturn {\n  json: {\n    uuid: generateUUID()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        288
+      ],
+      "id": "f163d0e8-c5df-42e7-90f0-ce22af6f50c8",
+      "name": "Code6"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        512,
+        544
+      ],
+      "id": "bfe25f33-17c2-4058-834a-d48576bc3041",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a85f62fa-c6ea-463f-a9e7-90c8a9b2a2a9",
+              "name": "uuid",
+              "value": "={{ $json.uuid }}",
+              "type": "string"
+            },
+            {
+              "id": "b9cd74a1-adff-43e4-b2ad-13f4d52e67cf",
+              "name": "on_page_audit",
+              "value": "={{ $json.on_page_audit[0]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        896
+      ],
+      "id": "e07da0e7-2677-4e6d-8b94-c1c11359e7e7",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "path": "3e603b15-80b0-49c5-8f84-c8dd4930f6f4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -752,
+        288
+      ],
+      "id": "331bea30-8583-43bb-930a-c66424d13505",
+      "name": "Webhook",
+      "webhookId": "3e603b15-80b0-49c5-8f84-c8dd4930f6f4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Landing Page Url": {
+      "main": [
+        [
+          {
+            "node": "Scrape a url and get its content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape a url and get its content": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code6": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3423e785-f0fc-4733-96ac-593a17bc0969",
+  "meta": {
+    "instanceId": "27fbda44f86ea81ed9bbe0d4081660f0cc0ec2ced8762c283977f4999a56c16e"
+  },
+  "id": "glgt92ar6b4CFI4U",
+  "tags": []
+}
