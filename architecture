@@ -1,0 +1,191 @@
+---
+config:
+  layout: elk
+  theme: neo
+---
+classDiagram
+    direction TB
+    class MissingDataError {
+        <<Exception>>
+        +message: string
+    }
+    class MissingSeoDataError { <<Exception>> }
+    class MissingSocialDataError { <<Exception>> }
+    MissingDataError <|-- MissingSeoDataError
+    MissingDataError <|-- MissingSocialDataError
+    class BrandScoreOrchestrator {
+        -data_fetcher: DataFetcher
+        +calculate_full_score_async(session_id: string, source_company: string) dict <<async>>
+    }
+    class IDataSource {
+        <<Interface>>
+        +fetch_async(session_id: string) Future~ReportID~ <<async>>
+    }
+    class WebsiteDataSource {
+        +fetch_async(session_id: string) Future~ReportID~ <<async>>
+    }
+    class SocialMediaDataSource {
+        +fetch_async(session_id: string) Future~ReportID~ <<async>>
+    }
+    class TrendsDataSource {
+        +fetch_async(session_id: string) Future~ReportID~ <<async>>
+    }
+    class CompetitorDataSource {
+        +fetch_async(session_id: string) Future~ReportID~ <<async>>
+    }
+    class DataFetcher {
+        -data_sources: List~IDataSource~
+        +fetch_all_futures(session_id: string, company: string) dict~string, Future~ReportID~~
+    }
+    class ScoringPillar {
+        <<Interface>>
+        +calculate_weighted_score() Future~ScoreID~ <<async>>
+    }
+    class DigitalPerformancePillar {
+        <<Pillar Scorer>>
+        -web_health_future: Future~ReportID~
+        +__init__(future: Future~ReportID~)
+        +calculate_weighted_score() Future~ScoreID~ <<async>>
+    }
+    class AudienceConnectionPillar {
+        <<Pillar Scorer>>
+        -social_data_future: Future~ReportID~
+        +__init__(future: Future~ReportID~)
+        +calculate_weighted_score() Future~ScoreID~ <<async>>
+    }
+    class ContentImpactPillar {
+        <<Pillar Scorer>>
+        -web_health_future: Future~ReportID~
+        -trends_future: Future~ReportID~
+        +__init__(web_future, trends_future)
+        +calculate_weighted_score() Future~ScoreID~ <<async>>
+    }
+    class MarketLeadershipPillar {
+        <<Pillar Scorer>>
+        -competitor_future: Future~ReportID~
+        +__init__(future: Future~ReportID~)
+        +calculate_weighted_score() Future~ScoreID~ <<async>>
+    }
+    class Future~T~ {
+        <<Promise>>
+        +await() T
+    }
+    class ReportID {
+      +id: string
+    }
+    class ScoreID {
+      +id: string
+    }
+    class WebsiteHealthReport {
+        +session_id: uuid
+        +website_url: string
+        +analysis_timestamp: timestamp
+        +technical_audit_results: TechnicalAudit
+        +content_audit_results: ContentAudit
+        +link_analysis_results: LinkAnalysis
+    }
+    class TechnicalAudit {
+        +crawlablility_score: float
+        +image_optimization_score: float
+        +avg_mobile_performance: float
+        +avg_desktop_performance: float
+        +mobile_friendliness: float
+        +critical_issues_found: List~CriticalIssue~
+        --
+        +get_technical_health_score() float
+        +get_performance_score() float
+        +get_mobile_friendliness_score() float
+    }
+    class ContentAudit {
+        +meta_tags_score: float
+        +heading_score: float
+        +content_length_score: float
+        +primary_keywords: List~string~
+        --
+        +get_on_page_optimization_score() float
+    }
+    class LinkAnalysis {
+        +inferred_authority_assessment: string
+        --
+        +get_content_authority_score() float
+    }
+    class TwitterAnalysisReport {
+        +profile_username: string
+    }
+    class YouTubeAnalysisReport {
+        +channel_name: string
+    }
+    class InstagramAnalysisReport {
+        +profile_username: string
+    }
+    class KeywordTrendsData {
+        -analyses: List~KeywordAnalysis~
+    }
+    class CompetitorSet {
+        -brand_profile: CompetitorProfile
+    }
+    class SocialDataBundle {
+      +twitter_report: TwitterAnalysisReport
+      +youtube_report: YouTubeAnalysisReport
+      +instagram_report: InstagramAnalysisReport
+    }
+    class CriticalIssue { +issue_title: string }
+    class CompetitorProfile { +competitor_name: string }
+    class KeywordAnalysis { +keyword: string }
+    class DatabaseConnection { 
+        <<Singleton>>
+        +get_connection()
+    }
+    class queries {
+        <<utility>>
+        +GET_WEBSITE_HEALTH = "SELECT * FROM website_health WHERE session_id = :id"
+        +GET_SOCIAL_DATA = "SELECT * FROM social_data WHERE session_id = :id"
+    }
+    class constants {
+        <<utility>>
+        +DB_HOST = "localhost"
+        +DB_USER = "admin"
+    }
+    BrandScoreOrchestrator ..> DataFetcher : uses
+    BrandScoreOrchestrator ..> ScoringPillar : creates and uses
+    DataFetcher ..> IDataSource : delegates to
+    IDataSource <|-- WebsiteDataSource
+    IDataSource <|-- SocialMediaDataSource
+    IDataSource <|-- TrendsDataSource
+    IDataSource <|-- CompetitorDataSource
+    WebsiteDataSource "1" -- "1" DatabaseConnection : has a
+    SocialMediaDataSource "1" -- "1" DatabaseConnection : has a
+    TrendsDataSource "1" -- "1" DatabaseConnection : has a
+    CompetitorDataSource "1" -- "1" DatabaseConnection : has a
+    WebsiteDataSource ..> WebsiteHealthReport : creates
+    SocialMediaDataSource ..> SocialDataBundle : creates
+    TrendsDataSource ..> KeywordTrendsData : creates
+    CompetitorDataSource ..> CompetitorSet : creates
+    ScoringPillar <|-- DigitalPerformancePillar
+    ScoringPillar <|-- AudienceConnectionPillar
+    ScoringPillar <|-- ContentImpactPillar
+    ScoringPillar <|-- MarketLeadershipPillar
+    DigitalPerformancePillar "1" -- "1" DatabaseConnection : has a
+    AudienceConnectionPillar "1" -- "1" DatabaseConnection : has a
+    ContentImpactPillar "1" -- "1" DatabaseConnection : has a
+    MarketLeadershipPillar "1" -- "1" DatabaseConnection : has a
+    WebsiteHealthReport *-- TechnicalAudit
+    WebsiteHealthReport *-- ContentAudit
+    WebsiteHealthReport *-- LinkAnalysis
+    TechnicalAudit *-- CriticalIssue
+    SocialDataBundle *-- TwitterAnalysisReport
+    SocialDataBundle *-- YouTubeAnalysisReport
+    SocialDataBundle *-- InstagramAnalysisReport
+    MissingDataError <|-- MissingSeoDataError
+    MissingDataError <|-- MissingSocialDataError
+    IDataSource ..> MissingDataError : <<raises>>
+    DigitalPerformancePillar ..> DatabaseConnection : reads from
+    AudienceConnectionPillar ..> DatabaseConnection : reads from
+    ContentImpactPillar ..> DatabaseConnection : reads from
+    MarketLeadershipPillar ..> DatabaseConnection : reads from 
+    MarketLeadershipPillar ..> CompetitorSet : reads 
+    DigitalPerformancePillar ..> DatabaseConnection : writes to
+    AudienceConnectionPillar ..> DatabaseConnection : writes to
+    ContentImpactPillar ..> DatabaseConnection : writes to
+    MarketLeadershipPillar ..> DatabaseConnection : writes to
+    BrandScoreOrchestrator ..> DatabaseConnection : reads from
